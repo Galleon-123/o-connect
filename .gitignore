@@ -1,0 +1,24 @@
+# Private local data (Ed25519 keys, SQLite WAL ledger, tokens, received files)
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Rust build artifacts
+core-rs/target/
+
+# Android / Gradle build artifacts & machine-local SDK path
+android-ok/.gradle/
+android-ok/build/
+android-ok/app/build/
+android-ok/local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# OS / Editor noise
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

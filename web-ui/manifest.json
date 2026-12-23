@@ -1,0 +1,10 @@
+{
+  "name": "O-Connect-orgin / O-Konnect-S",
+  "short_name": "O-Konnect-S",
+  "description": "Hybrid local-first cross-device hub, remote input, verified file bridge, and automation tool.",
+  "start_url": "/?mode=mobile",
+  "display": "standalone",
+  "background_color": "#F3F7FD",
+  "theme_color": "#2563EB",
+  "icons": []
+}
