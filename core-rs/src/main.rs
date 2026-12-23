@@ -94,7 +94,7 @@ async fn main() {
         }
     });
 
-    let app = api::build_router(state, web_ui_dir.clone());
+    let app = api::build_router(state, Some(web_ui_dir.clone()));
     let addr = SocketAddr::from(([0, 0, 0, 0], port));
     let ips = system::list_lan_ips();
     let primary_ip = ips.first().cloned().unwrap_or_else(|| "127.0.0.1".into());

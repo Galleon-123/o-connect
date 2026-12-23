@@ -4,13 +4,16 @@ data/
 *.db-wal
 *.db-shm
 
-# Rust build artifacts
+# Rust build artifacts & standalone EXEs
 core-rs/target/
+*.exe
+*.WebView2/
 
 # Android / Gradle build artifacts & machine-local SDK path
 android-ok/.gradle/
 android-ok/build/
 android-ok/app/build/
+android-ok/app/bin/
 android-ok/local.properties
 *.apk
 *.aab

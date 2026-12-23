@@ -4,6 +4,14 @@ version = "0.1.0"
 edition = "2021"
 description = "Shared Rust core for O-Connect-orgin (Windows) and O-Konnect-S (Mobile)"
 
+[[bin]]
+name = "o-connect-core"
+path = "src/main.rs"
+
+[[bin]]
+name = "O-Connect-orgin"
+path = "src/bin/desktop.rs"
+
 [dependencies]
 tokio = { version = "1", features = ["full"] }
 axum = { version = "0.7", features = ["ws", "json", "multipart"] }
@@ -23,3 +31,7 @@ sysinfo = "0.32"
 local-ip-address = "0.6"
 qrcode = { version = "0.14", features = ["svg"] }
 futures-util = "0.3"
+
+[target.'cfg(windows)'.dependencies]
+tao = "0.30"
+wry = "0.46"

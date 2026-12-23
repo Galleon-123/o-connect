@@ -81,11 +81,30 @@ impl AppState {
     }
 }
 
-pub fn build_router(state: AppState, web_ui_dir: PathBuf) -> Router {
+// Embedded standalone UI assets (so O-Connect-orgin.exe works from anywhere with zero external files!)
+const EMBED_INDEX_HTML: &str = include_str!("../../web-ui/index.html");
+const EMBED_STYLES_CSS: &str = include_str!("../../web-ui/styles.css");
+const EMBED_APP_JS: &str = include_str!("../../web-ui/app.js");
+const EMBED_MANIFEST_JSON: &str = include_str!("../../web-ui/manifest.json");
+
+async fn serve_index() -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "text/html; charset=utf-8")], EMBED_INDEX_HTML)
+}
+async fn serve_styles() -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], EMBED_STYLES_CSS)
+}
+async fn serve_app_js() -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "application/javascript; charset=utf-8")], EMBED_APP_JS)
+}
+async fn serve_manifest() -> impl IntoResponse {
+    ([(header::CONTENT_TYPE, "application/manifest+json")], EMBED_MANIFEST_JSON)
+}
+
+pub fn build_router(state: AppState, web_ui_dir: Option<PathBuf>) -> Router {
     use tower_http::cors::CorsLayer;
     use tower_http::services::ServeDir;
 
-    Router::new()
+    let router = Router::new()
         // Core status & diagnostics
         .route("/api/status", get(get_status))
         .route("/api/diagnostics", get(get_diagnostics))
@@ -126,11 +145,21 @@ pub fn build_router(state: AppState, web_ui_dir: PathBuf) -> Router {
         .route("/api/automation/run-action", post(run_named_action))
         .route("/api/automation/logs", get(list_automation_logs))
         // WebSocket hub (real-time telemetry, heartbeats, clipboard, input, gamepad, automation events)
-        .route("/ws", get(ws_handler))
-        // Serve hybrid UI (O-Connect-orgin desktop + O-Konnect-S mobile PWA)
-        .fallback_service(ServeDir::new(web_ui_dir))
-        .layer(CorsLayer::permissive())
-        .with_state(state)
+        .route("/ws", get(ws_handler));
+
+    let router = if let Some(dir) = web_ui_dir {
+        router.fallback_service(ServeDir::new(dir))
+    } else {
+        router
+            .route("/", get(serve_index))
+            .route("/index.html", get(serve_index))
+            .route("/styles.css", get(serve_styles))
+            .route("/app.js", get(serve_app_js))
+            .route("/manifest.json", get(serve_manifest))
+            .fallback(serve_index)
+    };
+
+    router.layer(CorsLayer::permissive()).with_state(state)
 }
 
 async fn get_status(State(st): State<AppState>) -> impl IntoResponse {
